@@ -78,6 +78,46 @@ button{
 #next:active{background:#277a3e}
 #next:disabled{opacity:.5}
 #back{flex:1;background:none;border:2px solid #ffffff80}
+#msg{margin-top:10px;color:#ffd77a;font-size:14px;min-height:1.2em}
+button:focus-visible{outline:3px solid #f0b93c;outline-offset:2px}
+[hidden]{display:none!important}
+#done{text-align:center;font-size:20px;line-height:1.8;padding:14px 0}
+</style>
+</head>
+<body>
+<div id="bgBlur"></div>
+<div id="bg"></div>
+<div id="shade"></div>
+
+<main>
+  <div class="card">
+    <h1>⚜️ رأيك في جوالة</h1>
+    <p><small>٩ أسئلة، اكتب رأيك بحرية</small></p>
+    <div class="track"><div id="bar"></div></div>
+    <small id="count"></small>
+  </div>
+  <div class="card" id="box">
+    <label id="q" for="a"></label>
+    <div id="field"></div>
+    <div class="row"><button id="back" type="button">رجوع</button><button id="next" type="button"></button></div>
+    <p id="msg" role="status"></p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+const Q=['اسمك إيه؟','رقم تليفونك؟','تحب تشوف إيه في جوالة الفترة الجاية؟','في ضوء خطة جوالة الفترة الجاية، تحب تشوف الجزء الكشفي في بند إيه؟','في ضوء خطة جوالة الفترة الجاية، تحب تعرف عن إيه في المواضيع الثقافية؟','في ضوء خطة جوالة الفترة الجاية، تحب تتعلم إيه في قواعد السلوك القيادي؟','لو طالعين رحلة جوالة فقط، بتحلم تروح فين؟','بتحلم توصل لفين داخل المجموعة الكشفية؟','لو حابب تقولنا حاجة بتحلم بيها أو نفسك فيها'];
+const $=id=>document.getElementById(id), ans=Array(9).fill('');
+let i=0, input, sending=false;
+
+// تحميل مسبق للصور
+for(let n=1;n<=9;n++){const im=new Image();im.src=`images/${n}.jpeg`;}
+
+function setBg(){
+  const u=`url(images/${i+1}.jpeg)`;
+  $('bg').style.backgroundImage=u;
+  $('bgBlur').style.backgroundImage=u;
+}
 
 function show(){
   $('q').textContent=Q[i];
