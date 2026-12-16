@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a3020">
+<title>رأيك في جوالة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#1a3020;color:#fff;
+  font-family:"Geeza Pro",Tahoma,Arial,sans-serif;
+  min-height:100vh;min-height:100dvh;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));
+  text-shadow:0 1px 4px #0009;
+}
+
+/* الخلفية: طبقة مموهة تملا الشاشة + الصورة كاملة بدون قص */
+#bgBlur,#bg,#shade{position:fixed;inset:0;z-index:-3}
+#bgBlur{
+  background:center/cover no-repeat;
+  filter:blur(28px) brightness(.7);
+  transform:scale(1.15);
+}
+#bg{
+  z-index:-2;
+  background:center top/contain no-repeat;
+  transition:opacity .25s;
+}
+#shade{
+  z-index:-1;
+  background:linear-gradient(to bottom,#0000 0%,#0000 35%,#0b1a10aa 100%);
+}
+
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* على الموبايل: سيب مساحة للصورة تظهر فوق الكروت */
+@media (max-width:600px){
+  body{padding-top:0}
+  main{padding-top:clamp(120px,32vh,300px)}
+}
+@media (min-width:601px){
+  body{padding-top:28px}
+}
+
+.card{
+  background:#0f2216b8;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1.5px solid #ffffff40;
+  border-radius:18px;
+  padding:18px 16px;
+}
+h1{font-size:clamp(21px,6vw,26px);margin-bottom:6px;line-height:1.4}
+small{font-size:13px;opacity:.95}
+.track{height:8px;border-radius:8px;background:#ffffff33;margin:16px 0 8px;overflow:hidden}
+#bar{height:100%;width:0;background:#f0b93c;transition:width .3s}
+
+label{display:block;font-size:clamp(16px,4.6vw,19px);font-weight:bold;line-height:1.7;margin-bottom:14px}
+input,textarea{
+  width:100%;display:block;
+  background:#ffffff1f;border:2px solid #ffffff80;border-radius:12px;
+  color:#fff;font-family:inherit;font-size:16px; /* 16px يمنع زوم iOS */
+  padding:14px;text-align:right;outline:none;
+}
+input:focus,textarea:focus{border-color:#f0b93c;background:#ffffff2e}
+textarea{height:130px;resize:none;line-height:1.6}
+::placeholder{color:#ffffffb8}
+input[type=tel]{direction:ltr;text-align:right}
+
+.row{display:flex;gap:10px;margin-top:16px}
+button{
+  font-family:inherit;font-size:17px;font-weight:bold;color:#fff;
+  border-radius:14px;padding:15px 12px;cursor:pointer;
+  min-height:52px;touch-action:manipulation;
+}
+#next{flex:2;background:#2f8f49;border:0}
+#next:active{background:#277a3e}
+#next:disabled{opacity:.5}
+#back{flex:1;background:none;border:2px solid #ffffff80}
+
+function show(){
+  $('q').textContent=Q[i];
+  $('count').textContent=`سؤال ${i+1} من 9`;
+  $('bar').style.width=(i/9*100)+'%';
+  input=document.createElement(i<2?'input':'textarea');
+  input.id='a';
+  if(i===1){input.type='tel';input.inputMode='numeric';input.maxLength=11;input.autocomplete='tel';}
+  if(i===0){input.autocomplete='name';}
+  input.placeholder=i===0?'الاسم بالكامل':i===1?'01xxxxxxxxx':'اكتب رأيك هنا...';
+  input.value=ans[i];
+  input.oninput=()=>{ans[i]=input.value;$('msg').textContent='';};
+  $('field').replaceChildren(input);
+  $('back').hidden=i===0;
+  $('next').textContent=i===8?'إرسال ✅':'التالي';
+  $('msg').textContent='';
+  setBg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('back').onclick=()=>{if(!sending){i--;show();}};
+
+$('next').onclick=async()=>{
+  ans[i]=ans[i].trim();
+  if(i===0&&!ans[0]) return $('msg').textContent='اكتب اسمك الأول';
+  if(i===1){
+    ans[1]=ans[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    input.value=ans[1];
+    if(!/^01\d{9}$/.test(ans[1])) return $('msg').textContent='اكتب رقم صحيح من ١١ رقم يبدأ بـ 01';
+  }
+  if(i<8){i++;return show();}
+
+  sending=true;$('next').disabled=true;$('msg').textContent='جاري الإرسال...';
+  try{
+    const body=new URLSearchParams();
+    CONFIG.entries.forEach((id,k)=>body.append('entry.'+id,ans[k]));
+    body.append('pageHistory','0,1,2,3,4,5,6,7,8');
+    await fetch(CONFIG.formUrl,{method:'POST',mode:'no-cors',body});
+    $('bar').style.width='100%';
+    $('box').innerHTML='<p id="done">شكرًا! رأيك وصل للقائد ✅</p>';
+  }catch(e){
+    sending=false;$('next').disabled=false;
+    $('msg').textContent='الإرسال فشل، اتأكد من النت وجرب تاني';
+  }
+};
+show();
+</script>
+</body>
+</html>
